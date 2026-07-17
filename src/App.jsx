@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import deved from './assets/KEFI PC 1-487.jpg';
+import deved from './assets/Profile.png';
 import {
   SiTypescript, SiJavascript, SiPython, SiCsharp, SiPhp,
   SiReact, SiNodedotjs, SiNextdotjs, SiNestjs, SiLaravel, SiWordpress, SiEslint, SiPrettier,
@@ -296,7 +296,7 @@ function App() {
                 <div className="w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 rounded-full bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 p-2 shadow-2xl animate-float">
                   <img
                     src={deved}
-                    className="w-full h-full rounded-full object-cover border-4 border-[#0a192f] dark:border-[#020c1b]"
+                    className="w-full h-full rounded-full object-contain object-center bg-white border-4 border-[#0a192f] dark:border-[#020c1b]"
                     alt={profile.name}
                   />
                 </div>
