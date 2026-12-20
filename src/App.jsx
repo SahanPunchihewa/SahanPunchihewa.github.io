@@ -1,415 +1,544 @@
-import React, { useMemo, useState } from 'react';
-import deved from './assets/Profile.png';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  SiTypescript, SiJavascript, SiPython, SiCsharp, SiPhp,
-  SiReact, SiNodedotjs, SiNextdotjs, SiNestjs, SiLaravel, SiWordpress, SiEslint, SiPrettier,
-  SiPostgresql, SiMysql, SiMongodb, SiFirebase, SiSqlite, SiMicrosoftsqlserver,
-  SiAmazonaws, SiMicrosoftazure, SiDigitalocean, SiRender, SiHeroku,
-  SiDocker, SiJenkins, SiGit, SiGithub, SiGitlab, SiVisualstudio, SiVisualstudiocode, SiPostman,
-  SiPowerapps, SiPowerautomate, SiMicrosoftsharepoint, SiGithubcopilot
-} from 'react-icons/si';
-import { TbApi } from 'react-icons/tb';
-import { FaJava } from 'react-icons/fa';
+  FiArrowUpRight, FiDownload, FiMail, FiCopy, FiCheck, FiSun, FiMoon, FiMenu, FiX, FiArrowRight,
+} from 'react-icons/fi';
+import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
+import portrait from './assets/Profile.png';
+import { profile, stats, focusAreas, experience, skills, education } from './data';
 
-function App() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+const NAV = [
+  { id: 'about', label: 'About' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'education', label: 'Education' },
+  { id: 'contact', label: 'Contact' },
+];
 
-  const profile = useMemo(
-    () => ({
-      name: 'Sahan Punchihewa',
-      title: 'Software Engineer',
-      summary: 'Software Engineer with hands-on experience in web, cloud, and automation projects. Passionate about building robust, scalable solutions and learning new technologies.',
-      links: {
-        linkedin: 'https://www.linkedin.com/in/sahan-punchihewa/',
-        github: 'https://github.com/SahanPunchihewa',
-        email: 'mailto:sahannilupul18@gmail.com',
-      },
-      resume: {
-        href: '/Sahan Punchihewa - CV.pdf',
-        downloadName: 'Sahan Punchihewa - CV.pdf',
-      },
-    }),
-    []
+/* ---------- hooks ---------- */
+
+function useTheme() {
+  const [theme, setTheme] = useState(() =>
+    document.documentElement.classList.contains('dark') ? 'dark' : 'light'
   );
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  }, [theme]);
+  const toggle = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    // Only remember an explicit choice; otherwise keep following the system setting.
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      /* storage unavailable: theme still applies for this visit */
+    }
+  };
+  return [theme, toggle];
+}
 
-  const experience = useMemo(
-    () => [
-      {
-        company: 'DxDy(Pvt) LTD',
-        title: 'Associate Software Engineer',
-        period: 'Dec 2024 - Present',
-        bullets: [
-          'Contributed to a travel management system (ASP.NET, MSSQL): seamless booking, workflow for travel requests/approvals.',
-          'Apparel Industry Management System (ASP.NET, MSSQL): designed/implemented workflow for industry operations.',
-          'Healthcare project (NestJS, Next.js, PostgreSQL): backend and frontend implementation.',
-          'School system website (WordPress, Elementor): custom layouts, interactive components, responsive design.',
-          'Travel planning system (Next.js, NestJS, PostgreSQL): end-to-end system design, backend integration, responsive frontend.',
-          'Shoes Manufacturing Company Management System (Laravel): backend, business process automation.',
-        ],
+function useActiveSection(ids) {
+  const [active, setActive] = useState(null);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => e.isIntersecting && setActive(e.target.id));
       },
-      {
-        company: 'DP Infotech (Pvt) LTD',
-        title: 'Intern Robotic Process Automation Developer',
-        period: 'Mar 2024 - Sep 2024',
-        bullets: [
-          'Asset management app (Power Apps, SharePoint, Power Automate).',
-          'Chatbot app (Microsoft Copilot Studio, Power Apps, SharePoint, Power Automate), integrated with Teams.',
-          'MSL ticket system: Power Automate + Python backend.',
-          'Digital signature solution (Power Apps, SharePoint).',
-          'JIRA Server API integration research.',
-        ],
-      },
-      {
-        company: 'Nino Digital House (Pvt) Ltd',
-        title: 'Associate Software Engineer',
-        period: 'Jul 2023 - Nov 2023',
-        bullets: [
-          'Online Student Management System (Laravel, Angular): backend (auth, DB, logic), frontend (responsive UI).',
-          'Deployed projects with Direct Admin: hosting, domain config, performance.',
-        ],
-      },
-      {
-        company: 'Nino Digital House (Pvt) Ltd',
-        title: 'Trainee Software Engineer',
-        period: 'Jan 2023 - Jul 2023',
-        bullets: [
-          'OMDB Movie Portal (Angular, REST API): real-time search, detailed info, responsive UI.',
-          'E-commerce website (WordPress): payment gateways, product catalog, user-friendly navigation.',
-          'School Management System (Laravel, Angular): contributed to backend/frontend.',
-        ],
-      },
-    ],
-    []
-  );
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [ids]);
+  return active;
+}
 
-  const skills = useMemo(
-    () => [
-      {
-        group: 'Programming Languages & API',
-        icon: '💻',
-        items: [
-          { name: 'TypeScript', icon: SiTypescript, color: '#3178C6' },
-          { name: 'JavaScript', icon: SiJavascript, color: '#F7DF1E' },
-          { name: 'Java', icon: FaJava, color: '#007396' },
-          { name: 'C#', icon: SiCsharp, color: '#239120' },
-          { name: 'PHP', icon: SiPhp, color: '#777BB4' },
-          { name: 'REST API', icon: TbApi, color: '#009688' },
-        ],
+function useScrolled(offset = 16) {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > offset);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [offset]);
+  return scrolled;
+}
+
+/* ---------- primitives ---------- */
+
+function Reveal({ children, className = '', delay = 0, as: Tag = 'div' }) {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShown(true);
+          observer.disconnect();
+        }
       },
-      {
-        group: 'Libraries & Frameworks',
-        icon: '🌐',
-        items: [
-          { name: 'React', icon: SiReact, color: '#61DAFB' },
-          { name: 'Node.js', icon: SiNodedotjs, color: '#339933' },
-          { name: 'Next.js', icon: SiNextdotjs, color: '#000000' },
-          { name: 'Nest.js', icon: SiNestjs, color: '#E0234E' },
-          { name: 'Laravel', icon: SiLaravel, color: '#FF2D20' },
-          { name: 'WordPress', icon: SiWordpress, color: '#21759B' },
-          { name: 'ESLint', icon: SiEslint, color: '#4B32C3' },
-          { name: 'Prettier', icon: SiPrettier, color: '#F7B93E' },
-        ],
-      },
-      {
-        group: 'Database',
-        icon: '🗄️',
-        items: [
-          { name: 'PostgreSQL', icon: SiPostgresql, color: '#4169E1' },
-          { name: 'MySQL', icon: SiMysql, color: '#4479A1' },
-          { name: 'MongoDB', icon: SiMongodb, color: '#47A248' },
-          { name: 'Firebase', icon: SiFirebase, color: '#FFCA28' },
-          { name: 'SQLite', icon: SiSqlite, color: '#003B57' },
-          { name: 'MSSQL', icon: SiMicrosoftsqlserver, color: '#CC2927' },
-        ],
-      },
-      {
-        group: 'Cloud',
-        icon: '☁️',
-        items: [
-          { name: 'AWS', icon: SiAmazonaws, color: '#FF9900' },
-          { name: 'Azure', icon: SiMicrosoftazure, color: '#0078D4' },
-          { name: 'Digital Ocean', icon: SiDigitalocean, color: '#0080FF' },
-          { name: 'Render', icon: SiRender, color: '#46E3B7' },
-          { name: 'Heroku', icon: SiHeroku, color: '#430098' },
-          { name: 'Hostinger', icon: SiNodedotjs, color: '#673AB7' },
-        ],
-      },
-      {
-        group: 'AI Frameworks & Tools',
-        icon: '🤖',
-        items: [
-          { name: 'Jupyter Notebook', icon: SiPython, color: '#F37626' },
-        ],
-      },
-      {
-        group: 'DevOps & Tools',
-        icon: '⚙️',
-        items: [
-          { name: 'Docker', icon: SiDocker, color: '#2496ED' },
-          { name: 'Jenkins', icon: SiJenkins, color: '#D24939' },
-          { name: 'Git', icon: SiGit, color: '#F05032' },
-          { name: 'GitHub', icon: SiGithub, color: '#181717' },
-          { name: 'GitLab', icon: SiGitlab, color: '#FC6D26' },
-          { name: 'Visual Studio', icon: SiVisualstudio, color: '#5C2D91' },
-          { name: 'VS Code', icon: SiVisualstudiocode, color: '#007ACC' },
-          { name: 'Postman', icon: SiPostman, color: '#FF6C37' },
-        ],
-      },
-      {
-        group: 'Power Platform',
-        icon: '🧩',
-        items: [
-          { name: 'Power Apps', icon: SiPowerapps, color: '#742774' },
-          { name: 'Power Automate', icon: SiPowerautomate, color: '#0066FF' },
-          { name: 'SharePoint', icon: SiMicrosoftsharepoint, color: '#0078D4' },
-          { name: 'Copilot', icon: SiGithubcopilot, color: '#6E40C9' },
-        ],
-      },
-    ],
-    []
+      { rootMargin: '0px 0px -8% 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <Tag
+      ref={ref}
+      style={{ transitionDelay: `${delay}ms` }}
+      className={`transition-all duration-500 ease-out motion-reduce:transition-none ${
+        shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 motion-reduce:opacity-100 motion-reduce:translate-y-0'
+      } ${className}`}
+    >
+      {children}
+    </Tag>
   );
+}
+
+function SectionHeading({ label, title, children }) {
+  return (
+    <Reveal className="max-w-2xl">
+      <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">{label}</p>
+      <h2 className="mt-2 text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-900 dark:text-white text-balance">
+        {title}
+      </h2>
+      {children && <p className="mt-4 text-zinc-600 dark:text-zinc-400 leading-relaxed">{children}</p>}
+    </Reveal>
+  );
+}
+
+function Tag({ children }) {
+  return (
+    <span className="inline-flex items-center rounded-md bg-zinc-100 dark:bg-zinc-800/70 px-2 py-0.5 text-xs text-zinc-600 dark:text-zinc-400">
+      {children}
+    </span>
+  );
+}
+
+const card = 'rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60';
+
+/* ---------- sections ---------- */
+
+function Nav({ theme, toggleTheme }) {
+  const [open, setOpen] = useState(false);
+  const active = useActiveSection(NAV.map((n) => n.id));
+  const scrolled = useScrolled();
 
   return (
-    <div>
-      <div className="min-h-screen bg-gradient-to-br from-[#0a192f] via-[#112240] to-[#0a192f] dark:from-[#020c1b] dark:via-[#0a192f] dark:to-[#020c1b]">
-        {/* Top Navigation */}
-        <nav className="fixed top-0 left-0 right-0 z-50 bg-[#0a192f]/95 dark:bg-[#020c1b]/95 backdrop-blur-sm border-b border-cyan-900/20">
-          <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-            <div className="text-lg font-bold text-white">
-              Sahan Punchihewa
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
+        scrolled || open
+          ? 'border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/90 dark:bg-zinc-950/90 backdrop-blur-md'
+          : 'border-b border-transparent'
+      }`}
+    >
+      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <a href="#top" className="text-[15px] font-semibold tracking-tight text-zinc-900 dark:text-white">
+          {profile.name}
+        </a>
+
+        <ul className="hidden md:flex items-center gap-7">
+          {NAV.map((n) => (
+            <li key={n.id}>
+              <a
+                href={`#${n.id}`}
+                className={`text-sm transition-colors ${
+                  active === n.id
+                    ? 'text-zinc-900 dark:text-white'
+                    : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                }`}
+              >
+                {n.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+            className="grid h-9 w-9 place-items-center rounded-lg text-zinc-600 hover:bg-zinc-200/60 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white transition-colors"
+          >
+            {theme === 'dark' ? <FiSun /> : <FiMoon />}
+          </button>
+          <a
+            href={profile.resume.href}
+            download={profile.resume.downloadName}
+            className="hidden sm:inline-flex items-center gap-2 rounded-lg bg-zinc-900 dark:bg-white px-4 py-2 text-sm font-medium text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-200 transition-colors"
+          >
+            <FiDownload className="text-[13px]" />
+            Resume
+          </a>
+          <button
+            type="button"
+            className="md:hidden grid h-9 w-9 place-items-center rounded-lg text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-800"
+            aria-label="Toggle menu"
+            aria-expanded={open}
+            onClick={() => setOpen((o) => !o)}
+          >
+            {open ? <FiX /> : <FiMenu />}
+          </button>
+        </div>
+      </nav>
+
+      {open && (
+        <div className="md:hidden border-t border-zinc-200 dark:border-zinc-800 px-4 pb-4 pt-2">
+          {NAV.map((n) => (
+            <a
+              key={n.id}
+              href={`#${n.id}`}
+              onClick={() => setOpen(false)}
+              className="flex items-center justify-between rounded-lg px-2 py-3 text-zinc-700 dark:text-zinc-300"
+            >
+              {n.label} <FiArrowRight className="text-zinc-400" />
+            </a>
+          ))}
+          <a
+            href={profile.resume.href}
+            download={profile.resume.downloadName}
+            className="mt-2 flex items-center justify-center gap-2 rounded-lg bg-zinc-900 dark:bg-white px-4 py-3 font-medium text-white dark:text-zinc-900"
+          >
+            <FiDownload /> Download resume
+          </a>
+        </div>
+      )}
+    </header>
+  );
+}
+
+function Hero() {
+  return (
+    <section id="top" className="px-4 sm:px-6 pt-28 sm:pt-36 pb-16 sm:pb-20">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-7">
+          <Reveal>
+            <p className="inline-flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              Currently {profile.currentRole}
+            </p>
+          </Reveal>
+
+          <Reveal delay={60}>
+            <h1 className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-zinc-900 dark:text-white leading-[1.08]">
+              Hi, I&apos;m {profile.firstName}.
+            </h1>
+            <p className="mt-6 max-w-xl text-lg sm:text-xl leading-relaxed text-zinc-600 dark:text-zinc-400 text-pretty">
+              {profile.intro}
+            </p>
+          </Reveal>
+
+          <Reveal delay={120} className="mt-8 flex flex-wrap items-center gap-3">
+            <a
+              href="#contact"
+              className="group inline-flex items-center gap-2 rounded-lg bg-zinc-900 dark:bg-white px-5 py-3 text-sm font-medium text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-200 transition-colors"
+            >
+              Get in touch
+              <FiArrowRight className="transition-transform group-hover:translate-x-0.5" />
+            </a>
+            <div className="flex items-center gap-1">
+              <SocialIcon href={profile.links.linkedin} label="LinkedIn"><FaLinkedinIn /></SocialIcon>
+              <SocialIcon href={profile.links.github} label="GitHub"><FaGithub /></SocialIcon>
+              <SocialIcon href={`mailto:${profile.email}`} label="Email"><FiMail /></SocialIcon>
             </div>
-            <div className="hidden md:flex items-center gap-8">
-              <a href="#home" className="text-gray-300 hover:text-cyan-400 transition-colors">Home</a>
-              <a href="#skills" className="text-gray-300 hover:text-cyan-400 transition-colors">Skills</a>
-              <a href="#experience" className="text-gray-300 hover:text-cyan-400 transition-colors">Experience</a>
-              <a href="#contact" className="text-gray-300 hover:text-cyan-400 transition-colors">Contact</a>
+          </Reveal>
+
+          <Reveal delay={180}>
+            <dl className="mt-12 flex flex-wrap gap-x-10 gap-y-4 border-t border-zinc-200 dark:border-zinc-800 pt-6">
+              {stats.map((s) => (
+                <div key={s.label}>
+                  <dt className="sr-only">{s.label}</dt>
+                  <dd className="text-sm text-zinc-500 dark:text-zinc-400">
+                    <span className="block text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">{s.value}</span>
+                    {s.label}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+        </div>
+
+        <Reveal delay={100} className="lg:col-span-5">
+          <div className="relative mx-auto aspect-square w-full max-w-[19rem] sm:max-w-sm lg:max-w-[26rem]">
+            {/* soft glow behind the photo */}
+            <div
+              aria-hidden="true"
+              className="absolute -inset-10 rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.6),rgba(56,189,248,0.3)_50%,transparent_72%)] blur-3xl motion-safe:animate-glow"
+            />
+            {/* slowly rotating light ring */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,#10b981,#38bdf8,#a7f3d0_30%,transparent_45%,transparent_55%,#10b981)] shadow-[0_0_40px_rgba(16,185,129,0.45)] motion-safe:animate-[spin_8s_linear_infinite]"
+            />
+            <div className="absolute inset-[8px] overflow-hidden rounded-full bg-white ring-[3px] ring-zinc-50 dark:ring-zinc-950">
+              <img
+                src={portrait}
+                alt={`Portrait of ${profile.name}`}
+                className="h-full w-full object-cover object-[50%_15%]"
+              />
+              {/* light sheen across the photo */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[linear-gradient(120deg,transparent_30%,rgba(255,255,255,0.35)_45%,transparent_60%)] bg-[length:250%_100%] motion-safe:animate-sheen"
+              />
             </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function SocialIcon({ href, label, children }) {
+  const external = href.startsWith('http');
+  return (
+    <a
+      href={href}
+      aria-label={label}
+      title={label}
+      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      className="grid h-11 w-11 place-items-center rounded-lg text-lg text-zinc-500 hover:bg-zinc-200/60 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white transition-colors"
+    >
+      {children}
+    </a>
+  );
+}
+
+function About() {
+  return (
+    <section id="about" className="scroll-mt-20 px-4 sm:px-6 py-20 sm:py-24 border-t border-zinc-200 dark:border-zinc-800">
+      <div className="mx-auto max-w-6xl">
+        <SectionHeading label="What I do" title="The kind of work I enjoy">
+          I like owning a feature end to end: designing the data model, writing the API and building the
+          screens people actually use.
+        </SectionHeading>
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          {focusAreas.map((f, i) => (
+            <Reveal key={f.title} delay={i * 70} className={`${card} p-6`}>
+              <h3 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white">{f.title}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">{f.body}</p>
+              <div className="mt-5 flex flex-wrap gap-1.5">
+                {f.tags.map((t) => <Tag key={t}>{t}</Tag>)}
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Experience() {
+  return (
+    <section id="experience" className="scroll-mt-20 px-4 sm:px-6 py-20 sm:py-24 border-t border-zinc-200 dark:border-zinc-800">
+      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <div className="lg:sticky lg:top-28">
+            <SectionHeading label="Experience" title="Where I've worked">
+              I started as a trainee in 2023 and have worked on client projects and in-house products since.
+            </SectionHeading>
+          </div>
+        </div>
+
+        <div className="lg:col-span-8 space-y-4">
+          {experience.map((job, i) => (
+            <Reveal key={job.company} delay={i * 50} className={`${card} p-6 sm:p-8`}>
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+                <h3 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">{job.company}</h3>
+                <span className="text-sm tabular-nums text-zinc-500 dark:text-zinc-400">{job.period}</span>
+              </div>
+
+              <ol className="mt-6 space-y-8 border-l border-zinc-200 dark:border-zinc-800">
+                {job.roles.map((role) => (
+                  <li key={role.title} className="relative pl-6">
+                    <span
+                      className={`absolute -left-[5px] top-[7px] h-[9px] w-[9px] rounded-full ring-4 ring-white dark:ring-zinc-900 ${
+                        role.current ? 'bg-emerald-500' : 'bg-zinc-300 dark:bg-zinc-600'
+                      }`}
+                    />
+                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <h4 className="font-medium text-zinc-900 dark:text-white">{role.title}</h4>
+                      <span className="text-sm tabular-nums text-zinc-500 dark:text-zinc-400">{role.period}</span>
+                    </div>
+                    <ul className="mt-3 space-y-2">
+                      {role.bullets.map((b) => (
+                        <li key={b} className="flex gap-3 text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">
+                          <span className="mt-[11px] h-1 w-1 shrink-0 rounded-full bg-zinc-400 dark:bg-zinc-600" />
+                          {b}
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ol>
+
+              <div className="mt-6 flex flex-wrap gap-1.5 border-t border-zinc-200 dark:border-zinc-800 pt-5">
+                {job.stack.map((s) => <Tag key={s}>{s}</Tag>)}
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Skills() {
+  return (
+    <section id="skills" className="scroll-mt-20 px-4 sm:px-6 py-20 sm:py-24 border-t border-zinc-200 dark:border-zinc-800">
+      <div className="mx-auto max-w-6xl">
+        <SectionHeading label="Skills" title="Languages, frameworks and tools">
+          What I use at work, plus a few things I&apos;ve picked up along the way.
+        </SectionHeading>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {skills.map((g, i) => {
+            // Stretch the last card so the final row of the 3-column grid has no gap.
+            const isLast = i === skills.length - 1;
+            const span = isLast ? { 1: 'lg:col-span-3', 2: 'lg:col-span-2' }[skills.length % 3] || '' : '';
+            return (
+              <Reveal key={g.group} delay={(i % 3) * 60} className={`${card} p-6 ${span}`}>
+                <h3 className="text-sm font-semibold text-zinc-900 dark:text-white">{g.group}</h3>
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {g.items.map(({ name, icon: Icon, color, dark }) => (
+                    <li
+                      key={name}
+                      style={color ? { '--brand': color, '--brand-dark': dark || color } : undefined}
+                      className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm text-zinc-800 dark:text-zinc-200 ${
+                        color ? 'skill-chip' : 'border-zinc-300 dark:border-zinc-700 bg-zinc-900/[0.04] dark:bg-white/[0.06]'
+                      }`}
+                    >
+                      <Icon aria-hidden="true" className={`text-base ${color ? 'skill-icon' : 'text-zinc-900 dark:text-white'}`} />
+                      {name}
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Education() {
+  return (
+    <section id="education" className="scroll-mt-20 px-4 sm:px-6 py-20 sm:py-24 border-t border-zinc-200 dark:border-zinc-800">
+      <div className="mx-auto max-w-6xl">
+        <SectionHeading label="Education" title="Studies" />
+        <ul className="mt-10 divide-y divide-zinc-200 dark:divide-zinc-800 border-y border-zinc-200 dark:border-zinc-800">
+          {education.map((e, i) => (
+            <Reveal
+              as="li"
+              key={e.degree}
+              delay={i * 60}
+              className="grid gap-1 py-6 sm:grid-cols-12 sm:items-baseline sm:gap-6"
+            >
+              <span className="text-sm tabular-nums text-zinc-500 dark:text-zinc-400 sm:col-span-2">{e.period}</span>
+              <h3 className="font-medium text-zinc-900 dark:text-white sm:col-span-6">{e.degree}</h3>
+              <p className="text-sm text-zinc-600 dark:text-zinc-400 sm:col-span-4 sm:text-right">{e.school}</p>
+            </Reveal>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function Contact() {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${profile.email}`;
+    }
+  };
+
+  return (
+    <section id="contact" className="scroll-mt-20 px-4 sm:px-6 py-20 sm:py-24 border-t border-zinc-200 dark:border-zinc-800">
+      <Reveal className="mx-auto max-w-6xl">
+        <div className="max-w-2xl">
+          <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">Contact</p>
+          <h2 className="mt-2 text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-900 dark:text-white">
+            Let&apos;s talk
+          </h2>
+          <p className="mt-4 text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            If you have a role, a project or just a question, send me an email. I usually reply within a day or two.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <a
+              href={`mailto:${profile.email}`}
+              className="inline-flex items-center gap-2 rounded-lg bg-zinc-900 dark:bg-white px-5 py-3 text-sm font-medium text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-200 transition-colors"
+            >
+              <FiMail /> {profile.email}
+            </a>
             <button
               type="button"
-              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-cyan-500/40 text-cyan-300 hover:text-cyan-200 hover:border-cyan-400 transition-colors"
-              aria-label="Toggle menu"
-              aria-expanded={isMenuOpen}
-              onClick={() => setIsMenuOpen((prev) => !prev)}
+              onClick={copy}
+              aria-label="Copy email address"
+              className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 dark:border-zinc-700 px-4 py-3 text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                {isMenuOpen ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                )}
-              </svg>
+              {copied ? <><FiCheck /> Copied</> : <><FiCopy /> Copy</>}
             </button>
           </div>
-          {isMenuOpen && (
-            <div className="md:hidden px-6 pb-4">
-              <div className="flex flex-col gap-3 rounded-xl border border-cyan-900/40 bg-[#0a1628] p-4">
-                <a
-                  href="#home"
-                  className="text-gray-300 hover:text-cyan-400 transition-colors"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  Home
-                </a>
-                <a
-                  href="#skills"
-                  className="text-gray-300 hover:text-cyan-400 transition-colors"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  Skills
-                </a>
-                <a
-                  href="#experience"
-                  className="text-gray-300 hover:text-cyan-400 transition-colors"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  Experience
-                </a>
-                <a
-                  href="#contact"
-                  className="text-gray-300 hover:text-cyan-400 transition-colors"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  Contact
-                </a>
-              </div>
-            </div>
-          )}
-        </nav>
 
-        {/* Hero Section */}
-        <section id="home" className="relative min-h-screen flex items-center justify-center px-6 pt-20">
-          <div className="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            {/* Left Side - Text Content */}
-            <div className="space-y-6">
-              {/* <div className="inline-flex items-center gap-2 bg-white/10 dark:bg-white/5 backdrop-blur-sm rounded-full px-4 py-2 border border-cyan-500/30">
-                <span className="flex h-2 w-2 rounded-full bg-green-400 animate-pulse"></span>
-                <span className="text-sm text-gray-300">Working remotely from Sri Lanka</span>
-              </div> */}
-
-              <div>
-                <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-2">
-                  {profile.name.split(' ')[0]} {profile.name.split(' ')[1]}
-                </h1>
-              </div>
-
-              <div>
-                <p className="text-xl md:text-2xl font-medium text-cyan-400 mb-4">
-                  {profile.title}
-                </p>
-                <p className="text-lg text-gray-300 leading-relaxed max-w-xl">
-                  {profile.summary}
-                </p>
-              </div>
-
-              <div>
-                <a
-                  href={profile.resume.href}
-                  download={profile.resume.downloadName}
-                  className="inline-flex items-center gap-2 bg-white dark:bg-gray-100 text-gray-900 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 dark:hover:bg-white transition-all shadow-lg hover:shadow-xl"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                  Download resume
-                </a>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-4 pt-4">
-                <a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-[#0077b5] text-white px-4 py-2 rounded hover:bg-[#006396] transition-colors">
-                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" /></svg>
-                  LinkedIn
-                </a>
-                <a href={profile.links.github} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-gray-800 text-white px-4 py-2 rounded hover:bg-gray-700 transition-colors">
-                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" /></svg>
-                  GitHub
-                </a>
-                <a href={profile.links.email} className="flex items-center gap-2 bg-gray-700 text-white px-4 py-2 rounded hover:bg-gray-600 transition-colors">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
-                  Email
-                </a>
-              </div>
-            </div>
-
-            {/* Right Side - Profile Image */}
-            <div className="flex justify-center lg:justify-end">
-              <div className="relative">
-                <div className="w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 rounded-full bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 p-2 shadow-2xl animate-float">
-                  <img
-                    src={deved}
-                    className="w-full h-full rounded-full object-contain object-center bg-white border-4 border-[#0a192f] dark:border-[#020c1b]"
-                    alt={profile.name}
-                  />
-                </div>
-                {/* <div className="absolute bottom-8 left-1/2 -translate-x-1/2 bg-white dark:bg-gray-900 text-gray-900 dark:text-white px-6 py-3 rounded-full shadow-xl border border-gray-200 dark:border-gray-700 flex items-center gap-2">
-                  <span className="flex h-3 w-3 rounded-full bg-green-400 animate-pulse"></span>
-                  <span className="font-medium">Available to connect</span>
-                </div> */}
-              </div>
-            </div>
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            <a
+              href={profile.links.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white underline-offset-4 hover:underline"
+            >
+              LinkedIn <FiArrowUpRight />
+            </a>
+            <a
+              href={profile.links.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white underline-offset-4 hover:underline"
+            >
+              GitHub <FiArrowUpRight />
+            </a>
           </div>
+        </div>
+      </Reveal>
+    </section>
+  );
+}
 
-          {/* Scroll Indicator */}
-          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce">
-            <span className="text-sm text-gray-400">Scroll to explore</span>
-            <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-            </svg>
-          </div>
-        </section>
-
-        {/* Skills Section */}
-        <section id="skills" className="py-20 px-6">
-          <div className="max-w-7xl mx-auto">
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-3 text-center">Technical Skills</h2>
-            <p className="text-gray-400 text-center mb-12">Technologies and tools I work with</p>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {skills.map((group, idx) => (
-                <div
-                  key={idx}
-                  className="bg-gradient-to-br from-[#0f1c2e] to-[#1a2332] backdrop-blur-sm rounded-2xl border border-cyan-900/40 p-6 hover:border-cyan-500/50 transition-all duration-300 hover:shadow-xl hover:shadow-cyan-500/10"
-                >
-                  <div className="flex items-center gap-3 mb-5">
-                    <span className="text-2xl">{group.icon}</span>
-                    <h3 className="text-lg font-semibold text-white">{group.group}</h3>
-                  </div>
-                  <div className="flex flex-wrap gap-3">
-                    {group.items.map((item, i) => {
-                      const IconComponent = item.icon;
-                      return (
-                        <div
-                          key={i}
-                          className="group flex items-center gap-2 bg-[#0a1628] px-3 py-2 rounded-lg border border-cyan-900/40 hover:border-cyan-500/60 hover:bg-[#0f1e33] transition-all cursor-default shadow-sm"
-                        >
-                          <IconComponent
-                            className="text-lg transition-all group-hover:scale-110"
-                            style={{ color: item.color }}
-                          />
-                          <span className="text-sm font-medium text-gray-300 group-hover:text-white transition-colors">
-                            {item.name}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Experience Section */}
-        <section id="experience" className="py-20 px-6 bg-black/20">
-          <div className="max-w-6xl mx-auto">
-            <h2 className="text-4xl font-bold text-white mb-12 text-center">Work Experience</h2>
-            <div className="space-y-8">
-              {experience.map((exp, idx) => (
-                <div key={idx} className="bg-white/5 backdrop-blur-sm rounded-xl border border-cyan-500/20 p-8 hover:bg-white/10 transition-colors">
-                  <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between mb-4">
-                    <div>
-                      <h3 className="text-2xl font-semibold text-white mb-1">{exp.title}</h3>
-                      <span className="text-cyan-400 font-medium text-lg">{exp.company}</span>
-                    </div>
-                    <span className="text-gray-400 mt-2 lg:mt-0 lg:text-right">{exp.period}</span>
-                  </div>
-                  <ul className="list-disc list-inside space-y-2 text-gray-300">
-                    {exp.bullets.map((b, i) => (
-                      <li key={i} className="leading-relaxed">{b}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Contact Section */}
-        <section id="contact" className="py-20 px-6">
-          <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-4xl font-bold text-white mb-8">Get In Touch</h2>
-            <p className="text-lg text-gray-300 mb-8 max-w-2xl mx-auto">
-              I&apos;m always open to discussing new projects, creative ideas, or opportunities to be part of your vision.
-            </p>
-            <div className="flex flex-wrap justify-center gap-4">
-              <a href={profile.links.email} className="bg-cyan-500 text-white px-8 py-3 rounded-lg font-semibold hover:bg-cyan-600 transition-colors shadow-lg hover:shadow-xl">
-                Send Email
-              </a>
-              <a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer" className="bg-white text-gray-900 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors shadow-lg hover:shadow-xl">
-                LinkedIn
-              </a>
-              <a href={profile.links.github} target="_blank" rel="noopener noreferrer" className="bg-gray-800 text-white px-8 py-3 rounded-lg font-semibold hover:bg-gray-700 transition-colors shadow-lg hover:shadow-xl">
-                GitHub
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* Footer */}
-        <footer className="py-8 px-6 border-t border-cyan-900/20">
-          <div className="max-w-7xl mx-auto text-center text-gray-400 text-sm">
-            <p>© {new Date().getFullYear()} {profile.name}</p>
-          </div>
-        </footer>
+function Footer() {
+  return (
+    <footer className="px-4 sm:px-6 pb-10">
+      <div className="mx-auto flex max-w-6xl flex-col gap-2 border-t border-zinc-200 dark:border-zinc-800 pt-8 text-sm text-zinc-500 dark:text-zinc-400 sm:flex-row sm:justify-between">
+        <p>© {new Date().getFullYear()} {profile.name}</p>
+        <a href="#top" className="hover:text-zinc-900 dark:hover:text-white transition-colors">Back to top</a>
       </div>
+    </footer>
+  );
+}
+
+function App() {
+  const [theme, toggleTheme] = useTheme();
+  return (
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 antialiased selection:bg-emerald-500/20">
+      <Nav theme={theme} toggleTheme={toggleTheme} />
+      <main>
+        <Hero />
+        <About />
+        <Experience />
+        <Skills />
+        <Education />
+        <Contact />
+      </main>
+      <Footer />
     </div>
   );
 }
