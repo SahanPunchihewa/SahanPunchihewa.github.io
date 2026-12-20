@@ -9,10 +9,10 @@ module.exports = {
     "plugin:react/recommended",
   ],
   parserOptions: {
-    ecmaVersion: 11,
+    ecmaVersion: 2022,
     sourceType: "module",
   },
   rules: {
-    // Your custom rules
+    "react/prop-types": "off",
   },
 };
