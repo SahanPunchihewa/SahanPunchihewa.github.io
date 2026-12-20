@@ -18,7 +18,7 @@ function App() {
     () => ({
       name: 'Sahan Punchihewa',
       title: 'Software Engineer',
-      summary: 'Software Engineer with hands-on experience in web, cloud, and automation projects. Passionate about building robust, scalable solutions and learning new technologies.',
+      summary: 'Full-Stack Software Engineer with 3.5 years of experience building scalable web applications across healthcare, travel, apparel, and education domains. Proven ability to deliver end-to-end solutions from system design to deployment.',
       links: {
         linkedin: 'https://www.linkedin.com/in/sahan-punchihewa/',
         github: 'https://github.com/SahanPunchihewa',
@@ -35,21 +35,30 @@ function App() {
   const experience = useMemo(
     () => [
       {
-        company: 'DxDy(Pvt) LTD',
-        title: 'Associate Software Engineer',
-        period: 'Dec 2024 - Present',
+        company: 'DxDy Digital (Pvt) LTD',
+        title: 'Software Engineer',
+        period: 'Dec 2026 - Present',
         bullets: [
-          'Contributed to a travel management system (ASP.NET, MSSQL): seamless booking, workflow for travel requests/approvals.',
-          'Apparel Industry Management System (ASP.NET, MSSQL): designed/implemented workflow for industry operations.',
-          'Healthcare project (NestJS, Next.js, PostgreSQL): backend and frontend implementation.',
-          'School system website (WordPress, Elementor): custom layouts, interactive components, responsive design.',
-          'Travel planning system (Next.js, NestJS, PostgreSQL): end-to-end system design, backend integration, responsive frontend.',
-          'Shoes Manufacturing Company Management System (Laravel): backend, business process automation.',
+          'Restaurant management system (NestJS microservices, Next.js, PostgreSQL): currently in development.',
+          'Healthcare project (NestJS, Next.js, PostgreSQL): backend APIs and responsive frontend features.',
+        ],
+      },
+      {
+        company: 'DxDy Digital (Pvt) LTD',
+        title: 'Associate Software Engineer',
+        period: 'Dec 2024 - Dec 2026',
+        bullets: [
+          'Healthcare project (NestJS, Next.js, PostgreSQL): backend APIs and responsive frontend features.',
+          'Shoes Manufacturing Company Management System (Laravel): business process automation.',
+          'Travel planning system (Next.js, NestJS, PostgreSQL): end-to-end design and backend integration.',
+          'School system website (WordPress, Elementor): custom responsive layouts.',
+          'Apparel Industry Management System (ASP.NET, MSSQL): automated operational workflows.',
+          'Travel management system (ASP.NET, MSSQL): full booking workflow and approval processes.',
         ],
       },
       {
         company: 'DP Infotech (Pvt) LTD',
-        title: 'Intern Robotic Process Automation Developer',
+        title: 'Intern RPA Developer',
         period: 'Mar 2024 - Sep 2024',
         bullets: [
           'Asset management app (Power Apps, SharePoint, Power Automate).',
