@@ -4,15 +4,24 @@ export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
-      animation: {
-        float: "float 3s ease-in-out infinite alternate",
-        "pulse-slow": "pulse 4s cubic-bezier(0.4,0,0.6,1) infinite",
+      fontFamily: {
+        sans: ["Geist", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       keyframes: {
-        float: {
-          "0%": { transform: "translateY(0)" },
-          "100%": { transform: "translateY(-16px)" },
+        // gentle breathing of the glow behind the profile photo
+        glow: {
+          "0%, 100%": { opacity: "0.7", transform: "scale(0.97)" },
+          "50%": { opacity: "1", transform: "scale(1.03)" },
         },
+        // a band of light sweeping across the photo, then a pause
+        sheen: {
+          "0%": { backgroundPosition: "150% 0" },
+          "35%, 100%": { backgroundPosition: "-50% 0" },
+        },
+      },
+      animation: {
+        glow: "glow 5s ease-in-out infinite",
+        sheen: "sheen 6s ease-in-out infinite",
       },
     },
   },

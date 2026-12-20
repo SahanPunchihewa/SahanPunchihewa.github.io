@@ -2,15 +2,51 @@
 @tailwind components;
 @tailwind utilities;
 
-/* index.css */
-html {
-  scroll-behavior: smooth;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-zinc-50 dark:bg-zinc-950;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-emerald-500 ring-offset-2 ring-offset-zinc-50 dark:ring-offset-zinc-950;
+  }
 }
 
-body {
-    font-family: 'Inter', sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-  
-  .font-burtons {
-    font-family: 'Burtons', sans-serif;
+}
+
+/* Brand-tinted skill chips: --brand / --brand-dark are set inline per skill. */
+.skill-chip {
+  --c: var(--brand);
+  border-color: color-mix(in srgb, var(--c) 30%, transparent);
+  background-color: color-mix(in srgb, var(--c) 8%, transparent);
+}
+.dark .skill-chip {
+  --c: var(--brand-dark);
+  border-color: color-mix(in srgb, var(--c) 35%, transparent);
+  background-color: color-mix(in srgb, var(--c) 12%, transparent);
+}
+.skill-chip:hover {
+  border-color: color-mix(in srgb, var(--c) 60%, transparent);
+}
+.skill-icon {
+  color: var(--c);
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
   }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+}
